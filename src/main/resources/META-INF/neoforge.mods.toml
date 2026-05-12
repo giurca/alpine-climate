@@ -1,0 +1,50 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/giurca/alpine-climate/issues"
+
+[[mods]]
+modId = "alpineclimate"
+version = "${version}"
+displayName = "Tellus Alpine Climate"
+authors = "giurca"
+description = '''
+Altitude-aware seasonal snow + temperature for real-Earth Minecraft worlds.
+
+Reads the current season from Serene Seasons (if installed) and places/removes
+snow blocks globally on loaded chunks based on a seasonally-shifting altitude
+band. High peaks stay snowy year-round; the snow line descends in autumn and
+winter and retreats in spring.
+
+When Tough As Nails is installed, also injects an altitude-driven temperature
+adjustment so cold damage scales with elevation — climb high enough and you'll
+freeze even in summer.
+'''
+
+[[dependencies.alpineclimate]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.alpineclimate]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1,1.22)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.alpineclimate]]
+modId = "sereneseasons"
+type = "optional"
+versionRange = "[10.1,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies.alpineclimate]]
+modId = "toughasnails"
+type = "optional"
+versionRange = "[10.1,)"
+ordering = "AFTER"
+side = "BOTH"

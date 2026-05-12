@@ -1,0 +1,104 @@
+plugins {
+	id 'net.neoforged.moddev' version '2.0.78'
+	id 'maven-publish'
+}
+
+def mcVersion = '1.21.1'
+def neoForgeVersion = '21.1.228'
+def parchmentMcVersion = '1.21.1'
+def parchmentMappings = '2024.11.17'
+def javaVersion = 21
+
+// Versions of the mods we integrate against — bumped together when we upgrade.
+// These are downloaded at compile time so we can resolve Serene Seasons' and
+// Tough As Nails' public API classes. They aren't bundled; the user's pack
+// already ships them.
+def sereneSeasonsVersion = '10.1.0.3'
+def toughAsNailsVersion = '10.1.0.13'
+def glitchCoreVersion = '2.1.0.0'
+def fzzyConfigVersion = '0.7.6+1.21+neoforge'
+
+base {
+	archivesName = "${archives_base_name}-neoforge-${mcVersion}"
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+	archiveVersion.set(mod_version)
+}
+
+repositories {
+	mavenCentral()
+	maven {
+		name = 'NeoForged'
+		url = 'https://maven.neoforged.net/releases'
+	}
+	maven {
+		name = 'ParchmentMC'
+		url = 'https://maven.parchmentmc.org'
+	}
+	// Hosts Serene Seasons + Tough As Nails + GlitchCore.
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+	}
+}
+
+neoForge {
+	version = neoForgeVersion
+
+	parchment {
+		minecraftVersion.set(parchmentMcVersion)
+		mappingsVersion.set(parchmentMappings)
+	}
+
+	runs {
+		client {
+			client()
+			gameDirectory = file('run/client')
+		}
+		server {
+			server()
+			gameDirectory = file('run/server')
+			programArgument '--nogui'
+		}
+	}
+
+	mods {
+		alpineclimate {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	// Optional integrations — present at compile time, optional at runtime.
+	// The mod runs without them but enables additional features when they're
+	// loaded.
+	compileOnly "maven.modrinth:serene-seasons:${sereneSeasonsVersion}"
+	compileOnly "maven.modrinth:tough-as-nails:${toughAsNailsVersion}"
+	compileOnly "maven.modrinth:glitchcore:${glitchCoreVersion}"
+	compileOnly "maven.modrinth:fzzy-config:${fzzyConfigVersion}"
+}
+
+processResources {
+	inputs.property 'version', mod_version
+
+	filesMatching('META-INF/neoforge.mods.toml') {
+		expand version: inputs.properties.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	options.release = javaVersion
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(javaVersion)
+	}
+
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.toVersion(javaVersion)
+	targetCompatibility = JavaVersion.toVersion(javaVersion)
+}
